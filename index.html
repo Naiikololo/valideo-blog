@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Valideo — Générateur d'articles SEO</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #002d41;
+    --navy-2: #005a84;
+    --navy-3: #0074ab;
+    --orange: #f27c00;
+    --orange-light: #fff4e6;
+    --bg: #f4f6f8;
+    --surface: #ffffff;
+    --surface-2: #f8f9fb;
+    --border: #e2e6ea;
+    --border-2: #cbd2da;
+    --text-1: #0f1923;
+    --text-2: #3d5166;
+    --text-3: #7a8fa3;
+    --radius: 10px;
+    --radius-sm: 6px;
+    --shadow: 0 1px 3px rgba(0,45,65,0.08), 0 4px 16px rgba(0,45,65,0.06);
+    --shadow-lg: 0 8px 32px rgba(0,45,65,0.12);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text-1);
+    min-height: 100vh;
+    font-size: 14px;
+  }
+
+  /* TOP BAR */
+  .topbar {
+    background: var(--navy);
+    padding: 0 32px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .topbar-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .topbar-logo svg { width: 100px; }
+
+  .topbar-tag {
+    font-size: 11px;
+    font-weight: 500;
+    color: #7ab8d4;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    border-left: 1px solid #1a4a60;
+    padding-left: 12px;
+    margin-left: 4px;
+  }
+
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .api-status {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: #7ab8d4;
+  }
+
+  .api-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #3d6b7a;
+  }
+
+  .api-dot.connected { background: #4ade80; }
+
+  .btn-api {
+    font-size: 12px;
+    padding: 5px 12px;
+    border-radius: var(--radius-sm);
+    border: 1px solid #1a4a60;
+    background: transparent;
+    color: #7ab8d4;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.15s;
+  }
+
+  .btn-api:hover { background: #1a4a60; color: white; }
+
+  /* MAIN LAYOUT */
+  .main { max-width: 900px; margin: 0 auto; padding: 32px 24px; }
+
+  /* STEPPER */
+  .stepper {
+    display: flex;
+    align-items: center;
+    margin-bottom: 32px;
+  }
+
+  .stepper-item { display: flex; align-items: center; flex-direction: column; gap: 4px; }
+
+  .step-circle {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 600;
+    background: var(--surface);
+    border: 1.5px solid var(--border-2);
+    color: var(--text-3);
+    transition: all 0.2s;
+  }
+
+  .step-circle.active { background: var(--navy); border-color: var(--navy); color: white; }
+  .step-circle.done { background: #dcfce7; border-color: #86efac; color: #15803d; }
+
+  .step-name { font-size: 11px; font-weight: 500; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.4px; }
+  .step-name.active { color: var(--navy); }
+
+  .stepper-line { flex: 1; height: 1px; background: var(--border); margin: 0 8px; margin-bottom: 18px; }
+
+  /* CARDS */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow);
+  }
+
+  .card-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--navy);
+    margin-bottom: 4px;
+  }
+
+  .card-sub {
+    font-size: 13px;
+    color: var(--text-3);
+    margin-bottom: 20px;
+  }
+
+  /* INPUTS */
+  .input {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1px solid var(--border-2);
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    font-family: 'DM Sans', sans-serif;
+    background: var(--surface-2);
+    color: var(--text-1);
+    transition: border-color 0.15s;
+    outline: none;
+  }
+
+  .input:focus { border-color: var(--navy-3); background: white; }
+
+  /* BUTTONS */
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 9px 18px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-weight: 500;
+    font-family: 'DM Sans', sans-serif;
+    border: 1px solid var(--border-2);
+    background: var(--surface);
+    color: var(--text-2);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .btn:hover { background: var(--surface-2); border-color: var(--border-2); }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .btn-primary {
+    background: var(--navy);
+    border-color: var(--navy);
+    color: white;
+  }
+
+  .btn-primary:hover { background: var(--navy-2); border-color: var(--navy-2); }
+
+  .btn-orange {
+    background: var(--orange);
+    border-color: var(--orange);
+    color: white;
+  }
+
+  .btn-orange:hover { background: #d96d00; border-color: #d96d00; }
+
+  .btn-row { display: flex; gap: 8px; }
+
+  /* TOPICS */
+  .topics-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+
+  .topic-card {
+    background: var(--surface-2);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .topic-card:hover { border-color: var(--navy-3); background: white; }
+  .topic-card.selected { border-color: var(--navy); background: #f0f7ff; }
+
+  .badge {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 20px;
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .badge-info { background: #dbeafe; color: #1d4ed8; }
+  .badge-commercial { background: #fef3c7; color: #92400e; }
+  .badge-sectoriel { background: #dcfce7; color: #15803d; }
+  .badge-geo { background: #ede9fe; color: #6d28d9; }
+
+  .topic-title { font-size: 13px; font-weight: 500; color: var(--text-1); line-height: 1.45; margin-bottom: 5px; }
+  .topic-kw { font-size: 11px; color: var(--text-3); }
+  .topic-angle { font-size: 11px; color: var(--text-2); font-style: italic; margin-top: 4px; }
+
+  /* OUTPUT FIELDS */
+  .output-field { margin-bottom: 20px; }
+
+  .output-label {
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--text-3);
+    margin-bottom: 6px;
+  }
+
+  .output-box {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    font-size: 13px;
+    color: var(--text-1);
+    line-height: 1.6;
+    position: relative;
+  }
+
+  .output-box.code {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    max-height: 260px;
+    overflow-y: auto;
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+
+  .output-box.preview {
+    max-height: 320px;
+    overflow-y: auto;
+  }
+
+  .output-box.preview h1, .output-box.preview h2 { font-size: 16px; font-weight: 600; color: var(--navy); margin: 12px 0 6px; }
+  .output-box.preview h3 { font-size: 14px; font-weight: 600; margin: 10px 0 4px; }
+  .output-box.preview p { margin-bottom: 8px; line-height: 1.65; }
+  .output-box.preview ul { padding-left: 18px; margin-bottom: 8px; }
+  .output-box.preview li { margin-bottom: 4px; }
+  .output-box.preview strong { font-weight: 600; }
+
+  .copy-btn {
+    display: inline-flex; align-items: center; gap: 4px;
+    margin-top: 6px;
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-2);
+    background: white;
+    cursor: pointer;
+    color: var(--text-2);
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.15s;
+  }
+
+  .copy-btn:hover { background: var(--navy); color: white; border-color: var(--navy); }
+  .copy-btn.copied { background: #dcfce7; color: #15803d; border-color: #86efac; }
+
+  .tabs { display: flex; gap: 4px; margin-bottom: 8px; }
+  .tab {
+    font-size: 12px; font-weight: 500;
+    padding: 4px 12px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: transparent;
+    cursor: pointer;
+    color: var(--text-2);
+    font-family: 'DM Sans', sans-serif;
+  }
+  .tab.active { background: var(--navy); color: white; border-color: var(--navy); }
+
+  /* LOADER */
+  .loader {
+    display: flex; align-items: center; gap: 10px;
+    padding: 20px;
+    font-size: 13px;
+    color: var(--text-2);
+  }
+
+  .spinner {
+    width: 18px; height: 18px;
+    border: 2px solid var(--border-2);
+    border-top-color: var(--navy);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    flex-shrink: 0;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* MODAL */
+  .modal-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.4);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: white;
+    border-radius: var(--radius);
+    padding: 28px;
+    width: 420px;
+    box-shadow: var(--shadow-lg);
+  }
+
+  .modal h3 { font-size: 16px; font-weight: 600; color: var(--navy); margin-bottom: 6px; }
+  .modal p { font-size: 13px; color: var(--text-2); margin-bottom: 16px; line-height: 1.5; }
+
+  /* INFO BOX */
+  .info-box {
+    background: var(--orange-light);
+    border: 1px solid #fde8c5;
+    border-radius: var(--radius-sm);
+    padding: 12px 16px;
+    font-size: 13px;
+    color: #7a4300;
+    line-height: 1.5;
+  }
+
+  /* PROMPT IMAGE */
+  .prompt-img {
+    background: #f0f7ff;
+    border: 1px dashed var(--navy-3);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    font-size: 13px;
+    color: var(--text-2);
+    line-height: 1.6;
+    font-style: italic;
+  }
+
+  /* STEP VISIBILITY */
+  .step { display: none; }
+  .step.active { display: block; }
+
+  /* DIVIDER */
+  .divider { height: 1px; background: var(--border); margin: 20px 0; }
+
+  /* FOOTER */
+  .footer { text-align: center; padding: 24px; font-size: 12px; color: var(--text-3); }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border-2); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="topbar-logo">
+    <svg viewBox="0 0 247.5 49.7" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M28.6 38.4L14.3 11.3H0L21.5 49.7H35.7L57.2 11.3H42.9L28.6 38.4Z" fill="white"/>
+      <path d="M71.4 11.3H58.5L72.8 38.4L79.9 24.9L71.4 11.3Z" fill="white"/>
+      <path d="M86.7 11.3H100.6L86.3 38.4L79.9 24.9L86.7 11.3Z" fill="#f27c00"/>
+      <text x="115" y="37" font-family="DM Sans, sans-serif" font-weight="600" font-size="28" fill="white">valideo</text>
+    </svg>
+    <span class="topbar-tag">Blog SEO</span>
+  </div>
+  <div class="topbar-right">
+    <div class="api-status">
+      <div class="api-dot" id="api-dot"></div>
+      <span id="api-status-text">Clé API non configurée</span>
+    </div>
+    <button class="btn-api" onclick="openApiModal()">Configurer</button>
+  </div>
+</div>
+
+<!-- MODAL CLEF API -->
+<div class="modal-overlay" id="api-modal">
+  <div class="modal">
+    <h3>Clé API Anthropic</h3>
+    <p>Ta clé est stockée uniquement dans ton navigateur (localStorage). Elle ne transite pas par un serveur tiers.</p>
+    <input class="input" id="api-key-input" type="password" placeholder="sk-ant-..." style="margin-bottom:12px;" />
+    <div style="display:flex;gap:8px;">
+      <button class="btn btn-primary" onclick="saveApiKey()">Enregistrer</button>
+      <button class="btn" onclick="closeApiModal()">Annuler</button>
+    </div>
+    <div style="margin-top:14px; font-size:12px; color:var(--text-3);">
+      Obtenir une clé : <a href="https://console.anthropic.com/keys" target="_blank" style="color:var(--navy-3);">console.anthropic.com/keys</a>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- STEPPER -->
+  <div class="stepper">
+    <div class="stepper-item">
+      <div class="step-circle active" id="dot1">1</div>
+      <div class="step-name active" id="name1">Veille</div>
+    </div>
+    <div class="stepper-line"></div>
+    <div class="stepper-item">
+      <div class="step-circle" id="dot2">2</div>
+      <div class="step-name" id="name2">Sujet</div>
+    </div>
+    <div class="stepper-line"></div>
+    <div class="stepper-item">
+      <div class="step-circle" id="dot3">3</div>
+      <div class="step-name" id="name3">Article</div>
+    </div>
+  </div>
+
+  <!-- STEP 1 : VEILLE -->
+  <div class="step active" id="step1">
+    <div class="card">
+      <div class="card-title">Veille sectorielle</div>
+      <div class="card-sub">Claude analyse le marché et génère 6 sujets d'articles optimisés SEO/GEO pour Valideo</div>
+
+      <label style="font-size:12px;font-weight:500;color:var(--text-2);display:block;margin-bottom:6px;">Secteur ou mot-clé à explorer <span style="font-weight:400;color:var(--text-3);">(optionnel)</span></label>
+      <input class="input" id="focus-input" placeholder="ex: sécurité incendie, plomberie, ramonage, maintenance..." style="margin-bottom:16px;" />
+
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="lancerVeille()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          Lancer la veille
+        </button>
+        <button class="btn" onclick="skipManuel()">Saisir un sujet manuellement</button>
+      </div>
+    </div>
+
+    <div id="veille-loader" style="display:none;">
+      <div class="loader"><div class="spinner"></div>Veille en cours — analyse du secteur et génération des sujets...</div>
+    </div>
+
+    <div id="veille-error" style="display:none;" class="info-box"></div>
+  </div>
+
+  <!-- STEP 2 : SUJET -->
+  <div class="step" id="step2">
+    <div class="card">
+      <div class="card-title">Choisir un sujet</div>
+      <div class="card-sub">Sélectionne l'article à rédiger — tu peux en générer 2 par semaine</div>
+      <div class="topics-grid" id="topics-grid"></div>
+      <div class="divider"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <button class="btn" onclick="goStep(1)">← Nouvelle veille</button>
+        <button class="btn btn-primary" id="btn-rediger" onclick="lancerRedaction()" disabled>
+          Rédiger cet article →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 3 : ARTICLE -->
+  <div class="step" id="step3">
+    <div id="article-loader" style="display:none;">
+      <div class="card">
+        <div class="loader"><div class="spinner"></div>Rédaction en cours — environ 30 secondes...</div>
+      </div>
+    </div>
+
+    <div id="article-output" style="display:none;">
+      <div class="card">
+        <div class="card-title">Article prêt à publier</div>
+        <div class="card-sub">Copie chaque champ dans ton interface de publication</div>
+
+        <div class="output-field">
+          <div class="output-label">Titre SEO — champ "Titre"</div>
+          <div class="output-box" id="out-titre" style="font-size:15px;font-weight:600;color:var(--navy);"></div>
+          <button class="copy-btn" onclick="copyField('out-titre', this)">Copier</button>
+        </div>
+
+        <div class="output-field">
+          <div class="output-label">Description — champ "Description" (card listing)</div>
+          <div class="output-box" id="out-desc"></div>
+          <button class="copy-btn" onclick="copyField('out-desc', this)">Copier</button>
+        </div>
+
+        <div class="output-field">
+          <div class="output-label">Contenu — champ "Contenu" via code source HTML</div>
+          <div class="tabs">
+            <button class="tab active" id="tab-preview" onclick="switchTab('preview')">Aperçu rendu</button>
+            <button class="tab" id="tab-code" onclick="switchTab('code')">Code HTML</button>
+          </div>
+          <div class="output-box preview" id="out-html-preview"></div>
+          <div class="output-box code" id="out-html-code" style="display:none;"></div>
+          <button class="copy-btn" onclick="copyHtml(this)">Copier le HTML</button>
+        </div>
+
+        <div class="output-field">
+          <div class="output-label">Prompt image — pour Gemini</div>
+          <div class="prompt-img" id="out-prompt"></div>
+          <button class="copy-btn" onclick="copyField('out-prompt', this)">Copier le prompt</button>
+        </div>
+
+        <div class="divider"></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <button class="btn" onclick="goStep(2)">← Autre sujet</button>
+          <button class="btn btn-orange" onclick="goStep(1)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12l7-7 7 7"/></svg>
+            Nouvel article
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="footer">Valideo Blog SEO — Propulsé par Claude (Anthropic)</div>
+
+<script>
+const API_URL = "https://api.anthropic.com/v1/messages";
+const MODEL = "claude-sonnet-4-20250514";
+let apiKey = localStorage.getItem('valideo_blog_api_key') || '';
+let selectedTopic = null;
+let allTopics = [];
+let currentHtml = '';
+
+// ─── API KEY ─────────────────────────────────────
+function updateApiStatus() {
+  const dot = document.getElementById('api-dot');
+  const txt = document.getElementById('api-status-text');
+  if (apiKey) {
+    dot.classList.add('connected');
+    txt.textContent = 'Clé API configurée';
+  } else {
+    dot.classList.remove('connected');
+    txt.textContent = 'Clé API non configurée';
+  }
+}
+
+function openApiModal() {
+  document.getElementById('api-key-input').value = apiKey;
+  document.getElementById('api-modal').classList.add('open');
+}
+
+function closeApiModal() {
+  document.getElementById('api-modal').classList.remove('open');
+}
+
+function saveApiKey() {
+  const val = document.getElementById('api-key-input').value.trim();
+  if (!val) return;
+  apiKey = val;
+  localStorage.setItem('valideo_blog_api_key', apiKey);
+  updateApiStatus();
+  closeApiModal();
+}
+
+// ─── STEPPER ─────────────────────────────────────
+function goStep(n) {
+  document.querySelectorAll('.step').forEach((s, i) => s.classList.toggle('active', i === n - 1));
+  [1, 2, 3].forEach(i => {
+    const dot = document.getElementById('dot' + i);
+    const name = document.getElementById('name' + i);
+    dot.classList.remove('active', 'done');
+    name.classList.remove('active');
+    if (i < n) { dot.classList.add('done'); }
+    else if (i === n) { dot.classList.add('active'); name.classList.add('active'); }
+  });
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ─── API CALL ────────────────────────────────────
+async function callClaude(prompt, maxTokens = 1200) {
+  if (!apiKey) {
+    openApiModal();
+    throw new Error('Clé API manquante');
+  }
+  const res = await fetch(API_URL, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-api-key': apiKey,
+      'anthropic-version': '2023-06-01',
+      'anthropic-dangerous-direct-browser-access': 'true'
+    },
+    body: JSON.stringify({
+      model: MODEL,
+      max_tokens: maxTokens,
+      messages: [{ role: 'user', content: prompt }]
+    })
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err?.error?.message || `Erreur API (${res.status})`);
+  }
+  const data = await res.json();
+  return data.content?.map(b => b.text || '').join('') || '';
+}
+
+// ─── STEP 1 : VEILLE ─────────────────────────────
+async function lancerVeille() {
+  if (!apiKey) { openApiModal(); return; }
+  const focus = document.getElementById('focus-input').value.trim();
+  const errBox = document.getElementById('veille-error');
+  errBox.style.display = 'none';
+  document.getElementById('veille-loader').style.display = 'block';
+
+  const prompt = `Tu es expert SEO/content pour un SaaS B2B français.
+Valideo est une application mobile de création de rapports d'intervention pour artisans et techniciens terrain (plombiers, électriciens, ramoneurs, sécurité incendie, maintenance, nettoyage, télécoms, etc.).
+Site : valideo.app
+Concurrents principaux : Kizeo Forms, FoxReport, Remberg, GoFormz, Synchroteam.
+${focus ? `Focus sectoriel demandé : ${focus}.` : 'Couvre plusieurs secteurs cibles de Valideo.'}
+
+Génère 6 sujets d'articles de blog pour booster le SEO et le GEO (optimisation pour IA/LLM) du site Valideo.
+Mix obligatoire : 2 problématiques terrain, 1 comparatif concurrents, 2 sectoriels spécifiques, 1 GEO optimisé IA.
+
+Réponds UNIQUEMENT en JSON strict, sans markdown ni backticks :
+{"topics":[{"type":"problematique|comparatif|sectoriel|geo","title":"...","kw":"mot-clé 1, mot-clé 2","angle":"angle éditorial unique en 1 phrase courte"}]}`;
+
+  try {
+    const text = await callClaude(prompt, 1200);
+    const clean = text.replace(/```json|```/g, '').trim();
+    const parsed = JSON.parse(clean);
+    allTopics = parsed.topics;
+    renderTopics(allTopics);
+    document.getElementById('veille-loader').style.display = 'none';
+    goStep(2);
+  } catch (e) {
+    document.getElementById('veille-loader').style.display = 'none';
+    errBox.textContent = 'Erreur : ' + (e.message || 'Problème lors de la veille. Vérifie ta clé API.');
+    errBox.style.display = 'block';
+  }
+}
+
+function skipManuel() {
+  const sujet = prompt('Quel sujet veux-tu traiter ?');
+  if (!sujet) return;
+  allTopics = [{ type: 'problematique', title: sujet, kw: 'rapport intervention, logiciel artisan', angle: '' }];
+  renderTopics(allTopics);
+  selectedTopic = allTopics[0];
+  goStep(2);
+  document.getElementById('btn-rediger').disabled = false;
+  document.getElementById('tc0').classList.add('selected');
+}
+
+// ─── STEP 2 : TOPICS ─────────────────────────────
+function renderTopics(topics) {
+  const badgeMap = { comparatif: 'badge-commercial', sectoriel: 'badge-sectoriel', geo: 'badge-geo', problematique: 'badge-info' };
+  const labelMap = { comparatif: 'Comparatif', sectoriel: 'Sectoriel', geo: 'GEO / IA-ready', problematique: 'Problématique terrain' };
+  const grid = document.getElementById('topics-grid');
+  grid.innerHTML = topics.map((t, i) => `
+    <div class="topic-card" id="tc${i}" onclick="selectTopic(${i})">
+      <span class="badge ${badgeMap[t.type] || 'badge-info'}">${labelMap[t.type] || t.type}</span>
+      <div class="topic-title">${t.title}</div>
+      <div class="topic-kw">${t.kw}</div>
+      ${t.angle ? `<div class="topic-angle">${t.angle}</div>` : ''}
+    </div>`).join('');
+  selectedTopic = null;
+  document.getElementById('btn-rediger').disabled = true;
+}
+
+function selectTopic(i) {
+  document.querySelectorAll('.topic-card').forEach(c => c.classList.remove('selected'));
+  document.getElementById('tc' + i).classList.add('selected');
+  selectedTopic = allTopics[i];
+  document.getElementById('btn-rediger').disabled = false;
+}
+
+// ─── STEP 3 : REDACTION ──────────────────────────
+async function lancerRedaction() {
+  if (!selectedTopic) return;
+  goStep(3);
+  document.getElementById('article-loader').style.display = 'block';
+  document.getElementById('article-output').style.display = 'none';
+
+  const t = selectedTopic;
+  const prompt = `Tu es rédacteur SEO expert pour Valideo, application mobile B2B de rapports d'intervention terrain.
+Site : valideo.app
+Secteurs couverts : plomberie, électricité, ramonage, sécurité incendie, maintenance industrielle, nettoyage, télécoms, menuiserie.
+Concurrents : Kizeo Forms, FoxReport, Remberg, GoFormz.
+
+Rédige un article de blog complet prêt à publier :
+Titre : ${t.title}
+Mots-clés : ${t.kw}
+Type : ${t.type}
+${t.angle ? `Angle : ${t.angle}` : ''}
+
+Contraintes de rédaction :
+- 1100 à 1400 mots
+- Structure H2/H3 claire, optimisée SEO
+- Ton professionnel mais accessible, ancré dans la réalité terrain
+- Valideo mentionné 2-3 fois maximum, de façon naturelle comme solution
+- Si comparatif : cite les concurrents honnêtement avec leurs points forts, montre les avantages de Valideo sans dénigrer
+- Pas de CTA (ajouté manuellement à la publication)
+- Optimisé GEO : répond aux questions qu'un professionnel terrain poserait à une IA (ex: "quel logiciel pour mes rapports de ramonage ?")
+- Exemples concrets et chiffres quand pertinent
+- Langue : français, zéro jargon marketing
+
+Format de réponse — JSON strict uniquement, sans markdown ni backticks :
+{
+  "titre_seo": "titre H1 SEO optimisé, max 62 caractères",
+  "description": "description pour la card listing, max 155 caractères, accrocheuse",
+  "html": "article complet en HTML avec h2, h3, p, ul, li, strong — pas de doctype ni balise html/body",
+  "prompt_image": "prompt en anglais pour Gemini ImageFX : photo réaliste ambiance terrain professionnel, pas d'illustration, décris précisément la scène, l'éclairage, la mise en scène"
+}`;
+
+  try {
+    const text = await callClaude(prompt, 3500);
+    const clean = text.replace(/```json|```/g, '').trim();
+    const article = JSON.parse(clean);
+    renderArticle(article);
+  } catch (e) {
+    document.getElementById('article-loader').style.display = 'none';
+    document.getElementById('article-output').style.display = 'block';
+    document.getElementById('article-output').innerHTML = `<div class="card"><div style="color:#dc2626;font-size:13px;">Erreur : ${e.message || 'Problème lors de la rédaction. Réessaie.'}</div></div>`;
+  }
+}
+
+function renderArticle(a) {
+  currentHtml = a.html || '';
+  document.getElementById('out-titre').textContent = a.titre_seo || '';
+  document.getElementById('out-desc').textContent = a.description || '';
+  document.getElementById('out-html-preview').innerHTML = a.html || '';
+  document.getElementById('out-html-code').textContent = a.html || '';
+  document.getElementById('out-prompt').textContent = a.prompt_image || '';
+  document.getElementById('article-loader').style.display = 'none';
+  document.getElementById('article-output').style.display = 'block';
+}
+
+function switchTab(tab) {
+  const isCode = tab === 'code';
+  document.getElementById('out-html-preview').style.display = isCode ? 'none' : 'block';
+  document.getElementById('out-html-code').style.display = isCode ? 'block' : 'none';
+  document.getElementById('tab-preview').classList.toggle('active', !isCode);
+  document.getElementById('tab-code').classList.toggle('active', isCode);
+}
+
+// ─── COPY ─────────────────────────────────────────
+function copyField(id, btn) {
+  const el = document.getElementById(id);
+  const text = el.textContent || el.innerText;
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = '✓ Copié';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'Copier'; btn.classList.remove('copied'); }, 2000);
+  });
+}
+
+function copyHtml(btn) {
+  navigator.clipboard.writeText(currentHtml).then(() => {
+    btn.textContent = '✓ Copié';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'Copier le HTML'; btn.classList.remove('copied'); }, 2000);
+  });
+}
+
+// ─── INIT ─────────────────────────────────────────
+updateApiStatus();
+if (!apiKey) {
+  setTimeout(openApiModal, 500);
+}
+</script>
+</body>
+</html>
